@@ -1,0 +1,137 @@
+{% extends 'referant/base.html' %}
+
+{% block page_title %}{{ formation.name }}{% endblock %}
+{% block subtitle %}Consultation du cours{% endblock %}
+
+{% block serviteur_content %}
+<div class="glass-panel p-4 sm:p-6 rounded-2xl relative">
+
+    <!-- En-tête formation -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
+        <div>
+            <h1 class="text-xl sm:text-3xl font-bold text-charcoal mb-1">{{ formation.name }}</h1>
+            <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                <span><i class="fas fa-layer-group mr-1"></i>{{ formation.blocs.count }} bloc{{ formation.blocs.count|pluralize }}</span>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'traning:referant_dashboard' %}" class="bg-gray-100 hover:bg-gray-200 text-charcoal px-4 py-2 rounded-xl font-semibold flex items-center gap-2 transition-all text-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu par blocs -->
+    <div class="space-y-5">
+
+        {% for bloc in formation.blocs.all %}
+        <section class="bloc-section bg-white/60 backdrop-blur-xl p-4 sm:p-6 rounded-2xl border border-gray-100 hover:border-accent-blue/30 transition-all">
+            <div class="flex items-center gap-4 mb-5">
+                <span class="w-11 h-11 sm:w-13 sm:h-13 bg-gradient-to-br from-accent-blue to-blue-500 rounded-xl flex items-center justify-center text-white font-bold text-lg sm:text-xl flex-shrink-0 shadow-lg">
+                    {{ forloop.counter }}
+                </span>
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-charcoal">{{ bloc.name }}</h2>
+                    <div class="flex gap-3 mt-1 text-xs text-gray-400">
+                        {% if bloc.audios.exists %}
+                        <span class="flex items-center gap-1 bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">
+                            <i class="fas fa-headphones"></i> {{ bloc.audios.count }} audio
+                        </span>
+                        {% endif %}
+                        {% if bloc.videos.exists %}
+                        <span class="flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
+                            <i class="fas fa-video"></i> {{ bloc.videos.count }} vidéo
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if bloc.audios.exists %}
+            <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <i class="fas fa-headphones text-purple-400"></i> Audios
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4">
+                {% for audio in bloc.audios.all %}
+                <div class="audio-card p-4 sm:p-5 bg-white/80 rounded-xl border border-gray-100 hover:border-purple-300 hover:shadow-lg transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-purple-400 to-pink-400 rounded-xl flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                                {{ audio.order }}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-charcoal text-sm">Vocal {{ audio.order }}</h4>
+                                <p class="text-xs text-gray-400">Audio MP3</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded">MP3</span>
+                        </div>
+                    </div>
+                    <audio class="w-full rounded-xl" preload="metadata" controls>
+                        <source src="{{ audio.file.url }}" type="audio/mpeg">
+                    </audio>
+                    <div class="flex gap-2 text-xs text-gray-400 mt-2">
+                        <a href="{{ audio.file.url }}" download class="flex items-center gap-1 text-purple-600 hover:text-purple-800">
+                            <i class="fas fa-download"></i> Télécharger
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if bloc.videos.exists %}
+            <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <i class="fas fa-video text-blue-400"></i> Vidéos
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                {% for video in bloc.videos.all %}
+                <div class="video-card p-4 sm:p-5 bg-white/80 rounded-xl border border-gray-100 hover:border-blue-300 hover:shadow-lg transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                                {{ video.order }}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-charcoal text-sm">Vidéo {{ video.order }}</h4>
+                                <p class="text-xs text-gray-400">Vidéo MP4</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded">MP4</span>
+                        </div>
+                    </div>
+                    <video class="w-full rounded-xl" preload="metadata" controls>
+                        <source src="{{ video.file.url }}">
+                    </video>
+                    <div class="flex gap-2 text-xs text-gray-400 mt-2">
+                        <a href="{{ video.file.url }}" download class="flex items-center gap-1 text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-download"></i> Télécharger
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if not bloc.audios.exists and not bloc.videos.exists %}
+            <div class="text-center py-10 text-gray-400">
+                <i class="fas fa-inbox text-4xl mb-3 opacity-50 block"></i>
+                <p>Aucun contenu dans ce bloc</p>
+            </div>
+            {% endif %}
+
+        </section>
+        {% empty %}
+        <div class="text-center py-16">
+            <i class="fas fa-folder-open text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-charcoal mb-2">Aucun bloc disponible</h3>
+            <p class="text-gray-500">Contactez l'administrateur pour ajouter du contenu.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

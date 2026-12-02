@@ -142,6 +142,7 @@
             <div class="grid grid-cols-1 gap-4 sm:gap-6">
 
                 {% for field in form %}
+                    {% if field.name != 'q7_temoignage' %}
 
                     <div class="question-item p-4 sm:p-6 bg-white/80 backdrop-blur-xl rounded-2xl border border-white/50 shadow-md hover:shadow-xl transition-all">
 
@@ -153,6 +154,21 @@
                             {{ field }}
                         </div>
 
+                        {% if field.name == 'q7' %}
+                        <!-- Champ témoignage intégré à la question 7 -->
+                        <div id="temoignage-wrapper" class="mt-4 p-3 bg-gray-50 rounded-xl border border-gray-200 hidden">
+                            <label class="block text-sm sm:text-base font-medium text-charcoal mb-2">
+                                {{ form.q7_temoignage.label }}
+                            </label>
+                            {{ form.q7_temoignage }}
+                            {% if form.q7_temoignage.errors %}
+                                <div class="mt-1 p-1.5 bg-red-50 border border-red-200 text-red-700 rounded text-xs">
+                                    {{ form.q7_temoignage.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
                         {% if field.errors %}
 
                             <div class="mt-2 p-2 bg-red-100 border border-red-400 text-red-700 rounded-xl text-sm">
@@ -163,6 +179,7 @@
 
                     </div>
 
+                    {% endif %}
                 {% endfor %}
 
             </div>
@@ -263,6 +280,27 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
     {% endif %}
+
+    // Témoignage : afficher le champ quand une case de q7 est cochée
+    const q7Inputs = document.querySelectorAll('input[name="q7"]');
+    const temoignageWrapper = document.getElementById('temoignage-wrapper');
+    const temoignageField = document.getElementById('id_q7_temoignage');
+
+    function toggleTemoignage() {
+        if (!temoignageWrapper) return;
+        const checked = document.querySelectorAll('input[name="q7"]:checked');
+        if (checked.length > 0 || (temoignageField && temoignageField.value.trim())) {
+            temoignageWrapper.classList.remove('hidden');
+        } else {
+            temoignageWrapper.classList.add('hidden');
+        }
+    }
+
+    q7Inputs.forEach(function(input) {
+        input.addEventListener('change', toggleTemoignage);
+    });
+
+    toggleTemoignage();
 
 });
 

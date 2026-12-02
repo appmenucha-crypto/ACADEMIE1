@@ -394,6 +394,14 @@ class VertumetreForm(forms.ModelForm):
         ],
         widget=forms.CheckboxSelectMultiple
     )
+    q7_temoignage = forms.CharField(
+        label="Témoignage (précisez)",
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': "Précisez votre témoignage…"
+        }),
+        required=False
+    )
     q8 = forms.ChoiceField(
         label="8. En cas de besoin... demandé à DIEU?",
         choices=[

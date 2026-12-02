@@ -1773,6 +1773,44 @@ def referant_dashboard(request):
         'serviteur_rows': serviteur_rows,
     })
 
+
+@login_required(login_url='/')
+def referant_formations(request):
+    if request.user.role != 'referant':
+        return redirect('/')
+
+    formations = Formation.objects.filter(is_active=True).prefetch_related('blocs__audios', 'blocs__videos').all()
+
+    formations_data = []
+    for formation in formations:
+        formations_data.append({
+            'formation': formation,
+            'status': 'not_started',
+            'score20': 0,
+        })
+
+    return render(request, 'referant/formations.html', {
+        'formations_data': formations_data,
+    })
+
+
+@login_required(login_url='/')
+def referant_formation_detail(request, pk):
+    if request.user.role != 'referant':
+        return redirect('/')
+
+    formation = get_object_or_404(
+        Formation.objects.prefetch_related('blocs__audios', 'blocs__videos'),
+        pk=pk, is_active=True,
+    )
+
+    return render(request, 'referant/formation_detail.html', {
+        'formation': formation,
+        'sf': None,
+        'score_20': 0,
+        'has_result': False,
+    })
+
 @login_required(login_url='/')
 def referant_serviteurs(request):
     if request.user.role != 'referant':

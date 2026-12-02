@@ -26,6 +26,10 @@
                 <i class="fas fa-users w-5 mr-4"></i>
                 <span>Mes Serviteurs</span>
             </a>
+            <a href="{% url 'traning:referant_formations' %}" class="sidebar-item group flex items-center px-4 py-4 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'referant_formations' or request.resolver_match.url_name == 'referant_formation_detail' %}active{% endif %}">
+                <i class="fas fa-book-open w-5 mr-4"></i>
+                <span>Cours disponibles</span>
+            </a>
             <a href="{% url 'traning:referant_vertumetres' %}" class="sidebar-item group flex items-center px-4 py-4 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'referant_vertumetres' %}active{% endif %}">
                 <i class="fas fa-hands-praying w-5 mr-4"></i>
                 <span>Vertumètres</span>
